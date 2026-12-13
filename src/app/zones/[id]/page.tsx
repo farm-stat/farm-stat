@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { StatusBadge } from "@/components/StatusBadge";
 import { MetricCard } from "@/components/MetricCard";
 import { ErrorNotice, EmptyState } from "@/components/Feedback";
-import { RefreshButton } from "@/components/RefreshButton";
+import { AutoRefresh } from "@/components/AutoRefresh";
 import { ApiRequestError, farmApi, statAvg, type Sensor, type ZoneSummary, type ZoneWithDetails } from "@/lib/api";
 import { formatDateTime, formatNumber, timeAgo } from "@/lib/format";
 
@@ -59,7 +59,7 @@ export default async function ZoneDetailPage({ params }: PageProps<"/zones/[id]"
           </p>
           {zone.description && <p className="mt-2 max-w-2xl text-sm text-slate-600">{zone.description}</p>}
         </div>
-        <RefreshButton />
+        <AutoRefresh />
       </div>
 
       <section className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">

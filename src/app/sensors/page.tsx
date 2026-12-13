@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ErrorNotice, EmptyState } from "@/components/Feedback";
-import { RefreshButton } from "@/components/RefreshButton";
+import { AutoRefresh } from "@/components/AutoRefresh";
 import { farmApi, unwrapList, type Sensor } from "@/lib/api";
 import { formatNumber, timeAgo } from "@/lib/format";
 
@@ -29,7 +29,7 @@ export default async function SensorsPage() {
             {sensors.length} cảm biến · chỉ số đất từ lần đo gần nhất.
           </p>
         </div>
-        <RefreshButton />
+        <AutoRefresh />
       </div>
 
       {error ? (

@@ -3,7 +3,7 @@ export const instant = false;
 import Link from "next/link";
 import { MetricCard } from "@/components/MetricCard";
 import { ErrorNotice, EmptyState } from "@/components/Feedback";
-import { RefreshButton } from "@/components/RefreshButton";
+import { AutoRefresh } from "@/components/AutoRefresh";
 import { StatusBadge } from "@/components/StatusBadge";
 import { farmApi, unwrapList, type HealthStatus, type Sensor, type Zone } from "@/lib/api";
 import { formatNumber, timeAgo } from "@/lib/format";
@@ -49,7 +49,7 @@ export default async function DashboardPage() {
             Đọc dữ liệu cảm biến đất thời gian thực từ Farm Digital Twin API.
           </p>
         </div>
-        <RefreshButton />
+        <AutoRefresh />
       </div>
 
       {error ? (

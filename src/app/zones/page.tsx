@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ErrorNotice, EmptyState } from "@/components/Feedback";
-import { RefreshButton } from "@/components/RefreshButton";
+import { AutoRefresh } from "@/components/AutoRefresh";
 import { farmApi, unwrapList, type Zone } from "@/lib/api";
 
 export const metadata: Metadata = { title: "Khu canh tác · Farm Monitor" };
@@ -26,7 +26,7 @@ export default async function ZonesPage() {
           <h1 className="text-2xl font-semibold tracking-tight">Khu canh tác</h1>
           <p className="mt-1 text-sm text-slate-500">Danh sách các khu vực trồng trọt và cảm biến thuộc khu.</p>
         </div>
-        <RefreshButton />
+        <AutoRefresh />
       </div>
 
       {error ? (

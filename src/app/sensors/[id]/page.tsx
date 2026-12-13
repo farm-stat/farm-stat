@@ -4,7 +4,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { MetricCard } from "@/components/MetricCard";
 import { Sparkline } from "@/components/Sparkline";
 import { ErrorNotice, EmptyState } from "@/components/Feedback";
-import { RefreshButton } from "@/components/RefreshButton";
+import { AutoRefresh } from "@/components/AutoRefresh";
 import { ApiRequestError, farmApi, type Reading, type Sensor } from "@/lib/api";
 import { formatDateTime, formatNumber } from "@/lib/format";
 
@@ -65,7 +65,7 @@ export default async function SensorDetailPage({ params }: PageProps<"/sensors/[
             </Link>
           </p>
         </div>
-        <RefreshButton />
+        <AutoRefresh />
       </div>
 
       <section className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-8">
