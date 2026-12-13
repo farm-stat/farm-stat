@@ -1,69 +1,156 @@
-import Image from "next/image";
+export const instant = false;
 
-export default function Home() {
+import Link from "next/link";
+import { MetricCard } from "@/components/MetricCard";
+import { ErrorNotice, EmptyState } from "@/components/Feedback";
+import { RefreshButton } from "@/components/RefreshButton";
+import { StatusBadge } from "@/components/StatusBadge";
+import { farmApi, unwrapList, type HealthStatus, type Sensor, type Zone } from "@/lib/api";
+import { formatNumber, timeAgo } from "@/lib/format";
+
+export default async function DashboardPage() {
+  let health: HealthStatus | null = null;
+  let zones: Zone[] = [];
+  let sensors: Sensor[] = [];
+  let error: string | null = null;
+
+  try {
+    const [h, z, s] = await Promise.all([
+      farmApi.health(),
+      farmApi.zones({ limit: 100 }),
+      farmApi.sensors({ limit: 100 }),
+    ]);
+    health = h;
+    zones = unwrapList(z);
+    sensors = unwrapList(s);
+  } catch (e) {
+    error = e instanceof Error ? e.message : "Lỗi không xác định";
+  }
+
+  const activeSensors = sensors.filter((s) => s.status === "ACTIVE");
+  const reporting = sensors.filter((s) => s.latestReading);
+  const avg = (pick: (r: NonNullable<Sensor["latestReading"]>) => number | undefined) => {
+    const vals = reporting.map((s) => pick(s.latestReading!)).filter((v): v is number => typeof v === "number");
+    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+  };
+
+  const latestTimestamp = reporting
+    .map((s) => s.latestReading!.recordedAt)
+    .filter(Boolean)
+    .sort()
+    .at(-1);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Tổng quan nông trại</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Đọc dữ liệu cảm biến đất thời gian thực từ Farm Digital Twin API.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+        <RefreshButton />
+      </div>
+
+      {error ? (
+        <ErrorNotice message={error} />
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center gap-3 text-sm text-slate-600">
+            <span className="badge bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">
+              <span className="h-1.5 w-1.5 rounded-full bg-current" />
+              API {health?.status ?? "unknown"} · DB {health?.database ?? "unknown"}
+            </span>
+            <span>Dữ liệu mới nhất: {timeAgo(latestTimestamp)}</span>
+          </div>
+
+          <section className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
+            <MetricCard label="Khu canh tác" value={String(zones.length)} />
+            <MetricCard label="Cảm biến" value={String(sensors.length)} hint={`${activeSensors.length} đang hoạt động`} />
+            <MetricCard label="Nhiệt độ TB" value={formatNumber(avg((r) => r.temperature))} unit="°C" />
+            <MetricCard label="Độ ẩm đất TB" value={formatNumber(avg((r) => r.soilMoisture))} unit="%" />
+            <MetricCard label="pH đất TB" value={formatNumber(avg((r) => r.soilPh), "", 2)} />
+            <MetricCard label="EC đất TB" value={formatNumber(avg((r) => r.soilEc), "", 2)} unit="mS/cm" />
+          </section>
+
+          <section className="grid gap-6 lg:grid-cols-2">
+            <div className="card">
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="font-semibold">Khu canh tác</h2>
+                <Link href="/zones" className="text-sm text-emerald-700 hover:underline">
+                  Xem tất cả →
+                </Link>
+              </div>
+              <ul className="divide-y divide-slate-100">
+                {zones.slice(0, 5).map((zone) => (
+                  <li key={zone._id}>
+                    <Link
+                      href={`/zones/${zone._id}`}
+                      className="flex items-center justify-between gap-3 py-2.5 transition hover:text-emerald-700"
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium">{zone.name}</span>
+                        <span className="block text-xs text-slate-500">
+                          {zone.code} · {zone.cropType ?? "Chưa rõ cây trồng"}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-xs text-slate-500">
+                        {zone.sensorCount ?? 0} cảm biến
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+                {zones.length === 0 && <EmptyState message="Chưa có khu canh tác nào." />}
+              </ul>
+            </div>
+
+            <div className="card">
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="font-semibold">Lần đo gần nhất</h2>
+                <Link href="/sensors" className="text-sm text-emerald-700 hover:underline">
+                  Xem tất cả →
+                </Link>
+              </div>
+              <ul className="divide-y divide-slate-100">
+                {reporting.slice(0, 5).map((sensor) => (
+                  <li key={sensor._id} className="flex items-center justify-between gap-3 py-2.5">
+                    <span className="min-w-0">
+                      <Link href={`/sensors/${sensor._id}`} className="block truncate font-medium hover:text-emerald-700">
+                        {sensor.name}
+                      </Link>
+                      <span className="block text-xs text-slate-500">
+                        {sensor.code} · {timeAgo(sensor.latestReading!.recordedAt)}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-right text-xs tabular-nums text-slate-600">
+                      {formatNumber(sensor.latestReading!.temperature)}°C ·{" "}
+                      {formatNumber(sensor.latestReading!.soilMoisture)}% · pH{" "}
+                      {formatNumber(sensor.latestReading!.soilPh, "", 2)}
+                    </span>
+                  </li>
+                ))}
+                {reporting.length === 0 && <EmptyState message="Chưa có cảm biến nào gửi dữ liệu đo." />}
+              </ul>
+            </div>
+          </section>
+
+          <section className="card">
+            <h2 className="mb-4 font-semibold">Trạng thái cảm biến</h2>
+            <div className="flex flex-wrap gap-2">
+              {["ACTIVE", "MAINTENANCE", "INACTIVE"].map((status) => {
+                const count = sensors.filter((s) => s.status === status).length;
+                return (
+                  <span key={status} className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                    <StatusBadge status={status} />
+                    <span className="font-semibold tabular-nums">{count}</span>
+                  </span>
+                );
+              })}
+            </div>
+          </section>
+        </>
+      )}
     </div>
   );
 }
+

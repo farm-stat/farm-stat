@@ -1,0 +1,38 @@
+export function formatDateTime(value?: string | null): string {
+  if (!value) return "—";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleString("vi-VN", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+export function formatNumber(value?: number | null, unit = "", digits = 1): string {
+  if (value === undefined || value === null || Number.isNaN(value)) return "—";
+  return `${value.toFixed(digits).replace(/\.0+$/, "")}${unit ? ` ${unit}` : ""}`;
+}
+
+export function timeAgo(value?: string | null): string {
+  if (!value) return "chưa có dữ liệu";
+  const diff = Date.now() - new Date(value).getTime();
+  if (Number.isNaN(diff)) return "chưa có dữ liệu";
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return "vừa xong";
+  if (mins < 60) return `${mins} phút trước`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours} giờ trước`;
+  const days = Math.floor(hours / 24);
+  return `${days} ngày trước`;
+}
+
+export type StatusTone = "ok" | "warn" | "off";
+
+export function sensorStatusTone(status: string): StatusTone {
+  if (status === "ACTIVE") return "ok";
+  if (status === "MAINTENANCE") return "warn";
+  return "off";
+}
