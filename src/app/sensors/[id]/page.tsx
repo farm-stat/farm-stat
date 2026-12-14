@@ -112,7 +112,7 @@ export default async function SensorDetailPage({ params }: PageProps<"/sensors/[
           <table className="w-full min-w-[760px] text-sm">
             <thead>
               <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500">
-                <th className="pb-2 pr-4 font-medium">Thời điểm</th>
+                <th className="pb-2 pr-4 font-medium">Thời điểm (GMT+7)</th>
                 <th className="pb-2 pr-4 text-right font-medium">Nhiệt độ</th>
                 <th className="pb-2 pr-4 text-right font-medium">Độ ẩm đất</th>
                 <th className="pb-2 pr-4 text-right font-medium">pH</th>

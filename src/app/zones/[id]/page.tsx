@@ -85,7 +85,7 @@ export default async function ZoneDetailPage({ params }: PageProps<"/zones/[id]"
                 <th className="pb-2 pr-4 text-right font-medium">Độ ẩm đất</th>
                 <th className="pb-2 pr-4 text-right font-medium">pH</th>
                 <th className="pb-2 pr-4 text-right font-medium">EC</th>
-                <th className="pb-2 font-medium">Đo lúc</th>
+                <th className="pb-2 font-medium">Đo lúc (GMT+7)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">

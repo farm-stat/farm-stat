@@ -1,13 +1,19 @@
+// The API stores/returns timestamps in UTC; the user is in UTC+7 (Việt Nam).
+export const APP_TIME_ZONE = "Asia/Ho_Chi_Minh"; // UTC+7
+export const APP_TIME_ZONE_LABEL = "GMT+7";
+
 export function formatDateTime(value?: string | null): string {
   if (!value) return "—";
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return "—";
   return d.toLocaleString("vi-VN", {
+    timeZone: APP_TIME_ZONE,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
     hour: "2-digit",
     minute: "2-digit",
+    hour12: false,
   });
 }
 
