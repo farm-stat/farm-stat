@@ -6,7 +6,7 @@ import { Sparkline } from "@/components/Sparkline";
 import { ErrorNotice, EmptyState } from "@/components/Feedback";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { ApiRequestError, farmApi, type Reading, type Sensor } from "@/lib/api";
-import { formatDateTime, formatNumber } from "@/lib/format";
+import { correctAirTemperature, formatDateTime, formatNumber } from "@/lib/format";
 
 export const instant = false;
 
@@ -74,7 +74,7 @@ export default async function SensorDetailPage({ params }: PageProps<"/sensors/[
         <MetricCard label="pH đất" value={formatNumber(latest?.soilPh, "", 2)} />
         <MetricCard label="EC đất" value={formatNumber(latest?.soilEc, "", 2)} />
         <MetricCard label="Ánh sáng" value={formatNumber(latest?.lightIntensity, "", 0)} unit="lux" />
-        <MetricCard label="Nhiệt độ không khí" value={formatNumber(latest?.airTemperature)} unit="°C" />
+        <MetricCard label="Nhiệt độ không khí" value={formatNumber(correctAirTemperature(latest?.airTemperature))} unit="°C" />
         <MetricCard label="Độ ẩm không khí" value={formatNumber(latest?.airHumidity)} unit="%" />
         <MetricCard label="CO₂" value={formatNumber(latest?.co2, "", 0)} unit="ppm" />
       </section>

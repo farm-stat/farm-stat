@@ -22,6 +22,14 @@ export function formatNumber(value?: number | null, unit = "", digits = 1): stri
   return `${value.toFixed(digits).replace(/\.0+$/, "")}${unit ? ` ${unit}` : ""}`;
 }
 
+// Dữ liệu nhiệt độ không khí trong DB cao hơn thực tế ~3°C (cảm biến đặt trong hộp kín) → hiệu chỉnh khi hiển thị.
+export const AIR_TEMPERATURE_OFFSET = -3;
+
+export function correctAirTemperature(value?: number | null): number | null | undefined {
+  if (value === undefined || value === null || Number.isNaN(value)) return value;
+  return Math.round((value + AIR_TEMPERATURE_OFFSET) * 10) / 10;
+}
+
 export function timeAgo(value?: string | null): string {
   if (!value) return "chưa có dữ liệu";
   const diff = Date.now() - new Date(value).getTime();
