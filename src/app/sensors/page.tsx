@@ -60,7 +60,7 @@ export default async function SensorsPage() {
                   <>
                     <dl className="grid grid-cols-4 gap-2 text-center">
                       {[
-                        { label: "Nhiệt độ", value: formatNumber(r.temperature, "°C") },
+                        { label: "Nhiệt độ đất", value: formatNumber(r.temperature, "°C") },
                         { label: "Độ ẩm", value: formatNumber(r.soilMoisture, "%") },
                         { label: "pH", value: formatNumber(r.soilPh, "", 2) },
                         { label: "EC", value: formatNumber(r.soilEc, "", 2) },

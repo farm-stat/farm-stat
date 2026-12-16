@@ -67,7 +67,7 @@ export default async function DashboardPage() {
           <section className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
             <MetricCard label="Khu canh tác" value={String(zones.length)} />
             <MetricCard label="Cảm biến" value={String(sensors.length)} hint={`${activeSensors.length} đang hoạt động`} />
-            <MetricCard label="Nhiệt độ TB" value={formatNumber(avg((r) => r.temperature))} unit="°C" />
+            <MetricCard label="Nhiệt độ đất TB" value={formatNumber(avg((r) => r.temperature))} unit="°C" />
             <MetricCard label="Độ ẩm đất TB" value={formatNumber(avg((r) => r.soilMoisture))} unit="%" />
             <MetricCard label="pH đất TB" value={formatNumber(avg((r) => r.soilPh), "", 2)} />
             <MetricCard label="EC đất TB" value={formatNumber(avg((r) => r.soilEc), "", 2)} unit="mS/cm" />

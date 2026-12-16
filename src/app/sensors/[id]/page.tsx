@@ -69,13 +69,13 @@ export default async function SensorDetailPage({ params }: PageProps<"/sensors/[
       </div>
 
       <section className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-8">
-        <MetricCard label="Nhiệt độ" value={formatNumber(latest?.temperature)} unit="°C" />
+        <MetricCard label="Nhiệt độ đất" value={formatNumber(latest?.temperature)} unit="°C" />
         <MetricCard label="Độ ẩm đất" value={formatNumber(latest?.soilMoisture)} unit="%" />
         <MetricCard label="pH đất" value={formatNumber(latest?.soilPh, "", 2)} />
         <MetricCard label="EC đất" value={formatNumber(latest?.soilEc, "", 2)} />
         <MetricCard label="Ánh sáng" value={formatNumber(latest?.lightIntensity, "", 0)} unit="lux" />
-        <MetricCard label="Nhiệt độ KK" value={formatNumber(latest?.airTemperature)} unit="°C" />
-        <MetricCard label="Độ ẩm KK" value={formatNumber(latest?.airHumidity)} unit="%" />
+        <MetricCard label="Nhiệt độ không khí" value={formatNumber(latest?.airTemperature)} unit="°C" />
+        <MetricCard label="Độ ẩm không khí" value={formatNumber(latest?.airHumidity)} unit="%" />
         <MetricCard label="CO₂" value={formatNumber(latest?.co2, "", 0)} unit="ppm" />
       </section>
 
@@ -113,7 +113,7 @@ export default async function SensorDetailPage({ params }: PageProps<"/sensors/[
             <thead>
               <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500">
                 <th className="pb-2 pr-4 font-medium">Thời điểm (GMT+7)</th>
-                <th className="pb-2 pr-4 text-right font-medium">Nhiệt độ</th>
+                <th className="pb-2 pr-4 text-right font-medium">Nhiệt độ đất</th>
                 <th className="pb-2 pr-4 text-right font-medium">Độ ẩm đất</th>
                 <th className="pb-2 pr-4 text-right font-medium">pH</th>
                 <th className="pb-2 pr-4 text-right font-medium">EC</th>

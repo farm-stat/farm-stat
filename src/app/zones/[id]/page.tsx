@@ -64,7 +64,7 @@ export default async function ZoneDetailPage({ params }: PageProps<"/zones/[id]"
 
       <section className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
         <MetricCard label="Cảm biến" value={`${summary?.sensorCount ?? sensors.length}`} hint={`${summary?.reportingSensorCount ?? 0} đang gửi dữ liệu`} />
-        <MetricCard label="Nhiệt độ TB" value={metric(summary?.temperature)} unit="°C" />
+        <MetricCard label="Nhiệt độ đất TB" value={metric(summary?.temperature)} unit="°C" />
         <MetricCard label="Độ ẩm đất TB" value={metric(summary?.soilMoisture)} unit="%" />
         <MetricCard label="pH TB" value={formatNumber(statAvg(summary?.soilPh), "", 2)} />
         <MetricCard label="EC TB" value={formatNumber(statAvg(summary?.soilEc), "", 2)} unit="mS/cm" />
@@ -81,7 +81,7 @@ export default async function ZoneDetailPage({ params }: PageProps<"/zones/[id]"
               <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500">
                 <th className="pb-2 pr-4 font-medium">Cảm biến</th>
                 <th className="pb-2 pr-4 font-medium">Trạng thái</th>
-                <th className="pb-2 pr-4 text-right font-medium">Nhiệt độ</th>
+                <th className="pb-2 pr-4 text-right font-medium">Nhiệt độ đất</th>
                 <th className="pb-2 pr-4 text-right font-medium">Độ ẩm đất</th>
                 <th className="pb-2 pr-4 text-right font-medium">pH</th>
                 <th className="pb-2 pr-4 text-right font-medium">EC</th>
